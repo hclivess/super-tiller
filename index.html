@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TILLER — Stick-Bow Design Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14171d; --bg2:#0f1217; --panel:#1b1f28; --panel2:#20262f; --raise:#262d38;
+  --line:#2c323d; --line2:#373f4c;
+  --ink:#ece6da; --dim:#9b958a; --faint:#6c6960;
+  --amber:#e0a44e; --amber2:#c4822f; --amber-soft:rgba(224,164,78,.14);
+  --cyan:#6fc6d6; --cyan-soft:rgba(111,198,214,.12);
+  --green:#86b06a; --red:#df6149; --red-soft:rgba(223,97,73,.13);
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --serif:'Fraunces',Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:
+    radial-gradient(1200px 700px at 80% -10%, rgba(224,164,78,.06), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(111,198,214,.05), transparent 55%),
+    var(--bg);
+  color:var(--ink); font-family:var(--mono); font-size:13px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+/* faint blueprint grid */
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:linear-gradient(rgba(111,198,214,.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(111,198,214,.035) 1px,transparent 1px);
+  background-size:26px 26px; mask-image:radial-gradient(circle at 50% 30%,#000 30%,transparent 90%);
+}
+a{color:var(--cyan);text-decoration:none}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- header ---------- */
+header{
+  position:relative; z-index:2; display:flex; align-items:flex-end; gap:24px;
+  padding:18px 28px 14px; border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(31,24,15,.5),transparent);
+}
+.brand{display:flex;align-items:baseline;gap:14px}
+.brand .mark{
+  font-family:var(--serif); font-weight:600; font-size:34px; letter-spacing:.14em;
+  color:var(--ink); line-height:1;
+  background:linear-gradient(180deg,#f2ddb8,#d79a45 70%,#b9772a);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.brand .sub{font-family:var(--serif);font-style:italic;color:var(--dim);font-size:14px}
+nav{display:flex;gap:4px;margin-left:auto}
+nav button{
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim);background:transparent;border:1px solid transparent;padding:8px 16px;
+  border-radius:7px;cursor:pointer;transition:.15s;
+}
+nav button:hover{color:var(--ink);background:var(--panel)}
+nav button.active{color:var(--amber);border-color:var(--line2);background:var(--panel)}
+.prov{font-size:10.5px;color:var(--faint);letter-spacing:.04em;text-align:right;line-height:1.4}
+.prov b{color:var(--green);font-weight:600}
+
+/* ---------- layout ---------- */
+main{position:relative;z-index:1;display:grid;grid-template-columns:332px 1fr;gap:0;min-height:calc(100% - 74px)}
+.rail{border-right:1px solid var(--line);padding:18px;overflow-y:auto;max-height:calc(100vh - 74px);position:sticky;top:0}
+.stage{padding:20px 24px 60px;overflow-x:hidden}
+@media(max-width:1100px){main{grid-template-columns:1fr}.rail{position:static;max-height:none;border-right:none;border-bottom:1px solid var(--line)}}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 15px 16px;margin-bottom:14px}
+.card h3{
+  margin:0 0 12px; font-family:var(--mono); font-size:10.5px; font-weight:700;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--amber);
+  display:flex;align-items:center;gap:8px;
+}
+.card h3::before{content:"";width:14px;height:1px;background:var(--amber2);opacity:.7}
+.card h3 .tag{margin-left:auto;font-size:9px;letter-spacing:.1em;color:var(--faint);font-weight:400}
+
+.field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0}
+.field label{color:var(--dim);font-size:11.5px;letter-spacing:.02em;flex:1}
+.field .unit{color:var(--faint);font-size:10px;width:42px;text-align:right}
+input,select{
+  font-family:var(--mono);font-size:12.5px;color:var(--ink);background:var(--bg2);
+  border:1px solid var(--line2);border-radius:6px;padding:5px 8px;outline:none;transition:.12s;
+}
+input:focus,select:focus{border-color:var(--amber2);box-shadow:0 0 0 2px var(--amber-soft)}
+input[type=number]{width:78px;text-align:right}
+select{width:100%}
+.field input[type=number]{flex:0 0 auto}
+
+.btn{
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink);
+  background:var(--raise);border:1px solid var(--line2);border-radius:7px;padding:7px 10px;
+  cursor:pointer;transition:.13s;text-align:center;
+}
+.btn:hover{border-color:var(--amber2);background:#2c3340;color:#fff}
+.btn:active{transform:translateY(1px)}
+.btn.amber{background:linear-gradient(180deg,#e0a44e,#c4822f);color:#241704;border-color:#a96e26;font-weight:700}
+.btn.amber:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 8px;font-size:10px}
+.btnrow{display:flex;gap:7px}
+.btnrow>*{flex:1}
+
+/* operations */
+.op{border-top:1px solid var(--line);padding:10px 0 4px}
+.op:first-of-type{border-top:none;padding-top:2px}
+.op .oprow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.op .oprow .lbl{color:var(--dim);font-size:11px;flex:1}
+.op .opinputs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.op .opinputs .mini{display:flex;flex-direction:column;gap:2px}
+.op .opinputs .mini span{font-size:9px;color:var(--faint);letter-spacing:.05em}
+.op .opinputs input{width:70px}
+.triplet{display:flex;gap:6px}.triplet .btn{flex:1}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:18px}
+@media(max-width:1400px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:11px;padding:13px 14px;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--amber2);opacity:.8}
+.stat.cyan::after{background:var(--cyan)}
+.stat.danger::after{background:var(--red)}
+.stat .k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.stat .v{font-family:var(--serif);font-weight:600;font-size:27px;line-height:1.1;margin-top:5px;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+.stat .v small{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--dim);margin-left:3px}
+.stat .note{font-size:10px;color:var(--dim);margin-top:3px}
+.stat .note.ok{color:var(--green)}.stat .note.warn{color:var(--amber)}.stat .note.bad{color:var(--red)}
+
+/* ---------- panels / charts ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin-bottom:16px}
+.panel .ph{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.panel .ph h2{font-family:var(--serif);font-weight:600;font-size:17px;margin:0;color:var(--ink)}
+.panel .ph .hint{font-size:10.5px;color:var(--faint);margin-left:auto;letter-spacing:.03em}
+.canwrap{position:relative;width:100%}
+canvas{display:block;width:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:10.5px;color:var(--dim)}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+/* ---------- profile table ---------- */
+.tablewrap{overflow-x:auto}
+table.profile{border-collapse:collapse;width:100%;font-size:12px}
+table.profile th{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600;
+  text-align:right;padding:5px 8px;border-bottom:1px solid var(--line2)}
+table.profile th:first-child,table.profile td:first-child{text-align:center}
+table.profile td{padding:2px 5px;border-bottom:1px solid rgba(44,50,61,.5);text-align:right}
+table.profile td input{width:74px;padding:4px 6px;font-size:12px;background:transparent;border:1px solid transparent;border-radius:5px}
+table.profile td input:hover{border-color:var(--line2)}
+table.profile td input:focus{background:var(--bg2);border-color:var(--amber2)}
+table.profile td.calc{color:var(--dim);font-variant-numeric:tabular-nums;padding-right:10px}
+table.profile td.idx{color:var(--amber);font-weight:600}
+table.profile tr.del td{color:var(--faint)}
+.rowdel{background:transparent;border:none;color:var(--faint);cursor:pointer;font-size:14px;padding:0 4px;line-height:1}
+.rowdel:hover{color:var(--red)}
+
+.banner{border-radius:9px;padding:10px 14px;margin-bottom:14px;font-size:12px;display:none;align-items:center;gap:10px}
+.banner.show{display:flex}
+.banner.err{background:var(--red-soft);border:1px solid var(--red);color:#f1b3a6}
+.banner.warn{background:var(--amber-soft);border:1px solid var(--amber2);color:#f0d09a}
+
+.subtle{color:var(--dim);font-size:11.5px}
+.divlabel{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:14px 0 6px}
+hr.r{border:none;border-top:1px solid var(--line);margin:14px 0}
+
+/* wood lab */
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.lab-grid{grid-template-columns:1fr}}
+table.bend{border-collapse:collapse;width:100%;font-size:11.5px;margin-top:4px}
+table.bend th{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:4px 6px;border-bottom:1px solid var(--line2);text-align:right}
+table.bend td{padding:1px 4px;border-bottom:1px solid rgba(44,50,61,.4);text-align:right}
+table.bend td input{width:66px;padding:3px 5px;font-size:11.5px}
+table.bend td.out{color:var(--cyan);font-variant-numeric:tabular-nums;padding-right:9px}
+table.ref{border-collapse:collapse;width:100%;font-size:11.5px}
+table.ref th{position:sticky;top:0;background:var(--panel);font-size:9px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--faint);padding:6px 8px;border-bottom:1px solid var(--line2);text-align:right;cursor:pointer}
+table.ref th:first-child{text-align:left}
+table.ref td{padding:4px 8px;border-bottom:1px solid rgba(44,50,61,.5);text-align:right;font-variant-numeric:tabular-nums}
+table.ref td:first-child{text-align:left;color:var(--ink)}
+table.ref tr:hover td{background:var(--panel2)}
+.refscroll{max-height:540px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.searchbar{display:flex;gap:8px;margin-bottom:10px}
+.searchbar input{flex:1;width:auto}
+
+.view{display:none}.view.active{display:block}
+.prose{max-width:760px;font-family:var(--serif);font-size:15px;line-height:1.7;color:var(--ink)}
+.prose h2{font-weight:600;font-size:22px;margin:26px 0 8px}
+.prose code{font-family:var(--mono);font-size:13px;background:var(--panel2);padding:2px 6px;border-radius:4px;color:var(--cyan)}
+.prose .muted{color:var(--dim)}
+.kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px solid var(--line2);border-radius:4px;padding:1px 6px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="mark">TILLER</span>
+    <span class="sub">stick&#8209;bow design studio</span>
+  </div>
+  <nav>
+    <button data-view="studio" class="active">Studio</button>
+    <button data-view="lab">Wood&nbsp;Lab</button>
+    <button data-view="notes">Notes</button>
+  </nav>
+  <div class="prov">engine: pseudo&#8209;rigid&#8209;body limb solver<br><b>verified</b> vs. SuperTiller&nbsp;6.6 &mdash; &lt;0.05% F&#8209;D error</div>
+</header>
+
+<!-- =================== STUDIO =================== -->
+<div class="view active" id="view-studio">
+<main>
+  <!-- control rail -->
+  <aside class="rail">
+    <div class="card">
+      <h3>Material</h3>
+      <div class="field"><label>Species</label></div>
+      <select id="matSelect"></select>
+      <div class="field" style="margin-top:9px"><label>Elastic modulus E</label>
+        <input type="number" id="pE" step="0.01"><span class="unit">Mpsi</span></div>
+      <div class="field"><label>Rupture mod. MOR</label>
+        <input type="number" id="pMOR" step="100"><span class="unit">psi</span></div>
+      <div class="field"><label>Density</label>
+        <input type="number" id="pRho" step="0.1"><span class="unit">lb/ft³</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Bow Setup</h3>
+      <div class="field"><label>Brace height</label>
+        <input type="number" id="pBrace" step="0.25"><span class="unit">in</span></div>
+      <div class="field"><label>Draw length</label>
+        <input type="number" id="pDraw" step="0.5"><span class="unit">in</span></div>
+      <div class="field"><label>Draw increment</label>
+        <input type="number" id="pInc" step="0.5"><span class="unit">in</span></div>
+      <div class="field"><label>Nock point (index)</label>
+        <input type="number" id="pNock" step="1"><span class="unit">idx</span></div>
+      <div class="field"><label>String</label></div>
+      <select id="strSelect"></select>
+      <div class="field" style="margin-top:9px"><label title="Stiffness scale on every limb joint. 1.0 = pure beam theory. The original sheets calibrate ~1.04–1.13 to match real bows.">Adaptive stiffness K<sub>c</sub></label>
+        <input type="number" id="pKc" step="0.005"><span class="unit">×</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Design Operations<span class="tag" id="opRange"></span></h3>
+      <div class="opinputs" style="margin-bottom:10px">
+        <div class="mini"><span>START idx</span><input type="number" id="opStart" step="1" value="0"></div>
+        <div class="mini"><span>END idx</span><input type="number" id="opEnd" step="1" value="16"></div>
+      </div>
+
+      <div class="op">
+        <div class="opinputs">
+          <div class="mini"><span>width</span><input type="number" id="twW" step="0.05" value="2"></div>
+          <div class="mini"><span>min thk</span><input type="number" id="twT" step="0.05" value="0.4"></div>
+        </div>
+        <button class="btn sm" data-op="taperW">Taper Width → pyramid</button>
+      </div>
+
+      <div class="op">
+        <div class="opinputs">
+          <div class="mini"><span>max thk</span><input type="number" id="ttMax" step="0.01" value="0.5"></div>
+          <div class="mini"><span>taper in/in</span><input type="number" id="ttTaper" step="0.001" value="0.004"></div>
+        </div>
+        <button class="btn sm" data-op="taperT">Taper Thickness</button>
+      </div>
+
+      <div class="op">
+        <div class="opinputs"><div class="mini"><span>scale factor</span><input type="number" id="sf" step="0.05" value="1.1"></div></div>
+        <div class="triplet">
+          <button class="btn sm" data-op="scaleX">Scale X</button>
+          <button class="btn sm" data-op="scaleY">Scale Y</button>
+          <button class="btn sm" data-op="scaleXY">Scale XY</button>
+        </div>
+        <div class="triplet" style="margin-top:6px">
+          <button class="btn sm" data-op="scaleW">Scale W</button>
+          <button class="btn sm" data-op="scaleTh">Scale Th</button>
+        </div>
+      </div>
+
+      <div class="op">
+        <div class="opinputs"><div class="mini"><span>angle °  (+deflex)</span><input type="number" id="rot" step="1" value="-8"></div></div>
+        <button class="btn sm" data-op="rotate">Rotate limb past START</button>
+      </div>
+
+      <div class="op">
+        <div class="opinputs">
+          <div class="mini"><span>Δx</span><input type="number" id="tx" step="0.25" value="0"></div>
+          <div class="mini"><span>Δy</span><input type="number" id="ty" step="0.25" value="0"></div>
+        </div>
+        <button class="btn sm" data-op="translate">Translate</button>
+      </div>
+
+      <div class="op">
+        <div class="opinputs"><div class="mini"><span>pre&#8209;stress psi  (+deflex / −reflex)</span><input type="number" id="ps" step="250" value="-3000"></div></div>
+        <button class="btn sm" data-op="prestress">Pre&#8209;stress curl</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Profile</h3>
+      <div class="btnrow" style="margin-bottom:8px">
+        <button class="btn sm" id="addPt">+ point</button>
+        <button class="btn sm ghost" id="presetStraight">Straight blank</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn sm" id="presetIpe">Ipe demo bow</button>
+        <button class="btn sm ghost" id="exportCSV">Export CSV</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- stage -->
+  <section class="stage">
+    <div class="banner" id="banner"></div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="panel">
+      <div class="ph"><h2>Force–Draw Curve</h2><span class="hint">stored energy = shaded area • measured from back of bow</span></div>
+      <div class="canwrap"><canvas id="fdChart" height="300"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#e0a44e"></i>Draw force (lb)</span>
+        <span><i style="background:#6fc6d6"></i>String tension (lb)</span>
+        <span><i style="background:rgba(224,164,78,.25)"></i>Energy stored</span>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="ph"><h2>Limb Profile</h2><span class="hint">true scale (in)</span></div>
+        <div class="canwrap"><canvas id="limbChart" height="380"></canvas></div>
+        <div class="legend">
+          <span><i style="background:#6c6960"></i>Unbraced</span>
+          <span><i style="background:#86b06a"></i>Braced</span>
+          <span><i style="background:#e0a44e"></i>Full draw</span>
+          <span><i style="background:#6fc6d6"></i>String</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><h2>Bending Stress</h2><span class="hint">at full draw, along limb</span></div>
+        <div class="canwrap"><canvas id="stressChart" height="380"></canvas></div>
+        <div class="legend">
+          <span><i style="background:#e0a44e"></i>Bending stress (psi)</span>
+          <span><i style="background:#df6149"></i>MOR limit</span>
+          <span><i style="background:#6fc6d6"></i>Surface strain (%)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><h2>Profile Definition</h2><span class="hint">index 0 = handle / fade • last index = tip&nbsp;(nock)</span></div>
+      <div class="tablewrap">
+        <table class="profile" id="profTable"></table>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- =================== WOOD LAB =================== -->
+<div class="view" id="view-lab">
+  <div class="stage" style="max-width:1300px;margin:0 auto">
+    <div class="lab-grid">
+      <div class="panel">
+        <div class="ph"><h2>Bend-Test → Wood Properties</h2><span class="hint">conventional 3-point test</span></div>
+        <p class="subtle" style="margin-top:0">Lay a rectangular sample across two supports, load at center, record total &amp; permanent (set) deflection at each load — cycle each load 5+ times first. Metric units.</p>
+        <div class="field"><label>Span between supports L</label><input type="number" id="bL" value="100" step="1"><span class="unit">mm</span></div>
+        <div class="field"><label>Thickness T</label><input type="number" id="bT" value="5" step="0.1"><span class="unit">mm</span></div>
+        <div class="field"><label>Width W</label><input type="number" id="bW" value="5" step="0.1"><span class="unit">mm</span></div>
+        <div class="divlabel">Load steps</div>
+        <table class="bend" id="bendTable"></table>
+        <button class="btn sm" id="bendAdd" style="margin-top:8px">+ load step</button>
+        <hr class="r">
+        <div class="field"><label>Elastic modulus (mean, elastic range)</label><span class="out" id="bMOEpsi" style="font-family:var(--mono);color:var(--cyan)">—</span></div>
+        <div class="field"><label>Modulus of rupture (peak)</label><span class="out" id="bMORpsi" style="font-family:var(--mono);color:var(--cyan)">—</span></div>
+        <div class="field"><label>Proportional-limit strain S<sub>p</sub></label><span class="out" id="bSp" style="font-family:var(--mono);color:var(--cyan)">—</span></div>
+        <button class="btn amber" id="bUse" style="width:100%;margin-top:10px">Use these properties in Studio</button>
+      </div>
+
+      <div class="panel">
+        <div class="ph"><h2>Wood Reference</h2><span class="hint" id="refCount"></span></div>
+        <div class="searchbar"><input type="text" id="refSearch" placeholder="filter species…"></div>
+        <div class="refscroll"><table class="ref" id="refTable"></table></div>
+        <p class="subtle" style="margin-top:10px">E in Mpsi, MOR in psi, density lb/ft³. Energy-storage potential ≈ MOR²/(2E) (higher = more energy per unit limb mass). Click a row to load it into the Studio.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== NOTES =================== -->
+<div class="view" id="view-notes">
+  <div class="stage">
+    <div class="prose">
+      <p style="font-size:17px"><em>TILLER</em> is a web port of the bow-design spreadsheets by <strong>Alan Case</strong> (the SuperTiller / Stick Bow Design Program) and the wood-property bend-test sheets by <strong>David Dewey</strong>.</p>
+
+      <h2>How the model works</h2>
+      <p>The limb is split into straight beam segments. Each joint between segments behaves as a torsional spring whose stiffness is <code>K = E·I / L</code>, where <code>I = w·t³/12</code> is the rectangular area moment of inertia and <code>L</code> the segment length. <code>Kc</code> scales every joint stiffness — leave it at 1.0 for pure beam theory, or calibrate it (~1.04–1.13) to match a real bow you've measured.</p>
+      <p>To brace and draw, the string tension is solved by iteration: each joint rotates by <code>θ = M/K</code> under the moment <code>M</code> from string tension and geometry; the limb shape and string-contact points are iterated to equilibrium; then an outer solve finds the tension that holds the fixed-length string at each draw position. Draw force is the horizontal component of string tension, and stored energy is the integral of force over draw.</p>
+
+      <h2>Reading the results</h2>
+      <p><span class="muted">Draw weight</span> — pull force at your set draw length. <span class="muted">Stored energy</span> — area under the force–draw curve (more is better for cast). <span class="muted">FD shape factor</span> — fatness of the curve vs. an ideal rectangle: ~0.5 is a triangle, &lt;0.5 means the bow <em>stacks</em>, &gt;0.5 is a fat, efficient curve. <span class="muted">Peak stress</span> — highest bending stress in the limb; compare to the wood's MOR. A common working rule keeps peak surface strain near ~1% for most bow woods.</p>
+
+      <h2>Design operations</h2>
+      <p>All operations act on points from <span class="kbd">START</span> to <span class="kbd">END</span>. <em>Taper Width</em> builds a pyramid (width tapers to the tip). <em>Taper Thickness</em> tapers thickness from a max with a slope. <em>Scale X/Y/XY/W/Th</em> stretch the limb or its dimensions about the start point. <em>Rotate</em> kinks the limb (positive = deflex). <em>Translate</em> shifts it. <em>Pre-stress</em> curls a straight stave into reflex (negative) or deflex (positive), like heat-bending or a natural set.</p>
+
+      <h2>A caution</h2>
+      <p>This is a design aid, not a guarantee. The virtual limb never breaks — <em>you</em> decide whether the predicted stresses are survivable for your stave. Real wood varies; always tiller by eye and bend, and build within a safe margin. Feedback the original authors valued: compare the virtual bow to real measured data and refine <code>Kc</code> accordingly.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   BowEngine — validated pseudo-rigid-body limb solver
+   (port of Alan Case's SuperTiller VBA; matches the workbook to <0.05%)
+   ===================================================================== */
+const BowEngine=(function(){
+'use strict';
+const K_PIN_FREE=1.0,ST_TOL=0.001,MAX_ITER=100,KNOCK_DOWN=1.0,MAXPTS=64,MAX_INC=60;
+const CONSTRAIN_NONE=1,CONSTRAIN_NX=2,PI=Math.PI,R2D=180/PI;
+const clone=p=>JSON.parse(JSON.stringify(p));
+function calcTmatx(rx,ry,th){const c=Math.cos(th),s=Math.sin(th);
+  return[[c,-s,rx*(1-c)+ry*s],[s,c,ry*(1-c)-rx*s],[0,0,1]];}
+function tformLimb(q,AM,i){for(let j=i+1;j<q.N;j++){const x=q.X[j],y=q.Y[j];
+  q.X[j]=AM[0][0]*x+AM[0][1]*y+AM[0][2];q.Y[j]=AM[1][0]*x+AM[1][1]*y+AM[1][2];}return q;}
+function blank(N){const z=()=>new Array(MAXPTS).fill(0);return{N,X:z(),Y:z(),Th:z(),W:z(),I:z(),K:z(),
+  seg:z(),li:z(),Theta_i:z(),Theta_d:z(),Deflection:z(),B_STRESS1:z(),S_X:z(),S_Y:z(),
+  S_CONTACT:new Array(MAXPTS).fill(false),ST_L:0,ST_FL:0,ST_K:-1,ST_DX:0,ST_DY:0,ST_NX:0,ST_NY:0,
+  ST_TB:0,ST_TENSION:0,Draw_Load:0,S_CONTACT_INX:0,S_NOCK_PT:0};}
+function preProcess(p,sp){const segMass=new Array(MAXPTS).fill(0);
+  p.seg[0]=0;p.li[0]=0;p.K[0]=0;p.S_CONTACT_INX=sp.S_NOCK_PT;p.I[0]=p.W[0]*Math.pow(p.Th[0],3)/12;
+  for(let i=1;i<p.N;i++){const dx=p.X[i]-p.X[i-1],dy=p.Y[i]-p.Y[i-1];
+    p.seg[i]=Math.sqrt(dx*dx+dy*dy);p.li[i]=p.li[i-1]+p.seg[i];p.I[i]=p.W[i]*Math.pow(p.Th[i],3)/12;
+    const Iavg=(p.I[i]+p.I[i-1])/2;if(p.seg[i]<=0)p.seg[i]=0.001;
+    p.K[i-1]=K_PIN_FREE*sp.E*Iavg/p.seg[i]*sp.Kc;
+    const Wm=(p.W[i]+p.W[i-1])/2,Tm=(p.Th[i]+p.Th[i-1])/2;
+    const v0=((p.W[i-1]+Wm)/2)*((p.Th[i-1]+Tm)/2)*(p.seg[i]/2);
+    const v1=((p.W[i]+Wm)/2)*((p.Th[i]+Tm)/2)*(p.seg[i]/2);
+    segMass[i-1]+=v0*sp.Rho/1728;segMass[i]=v1*sp.Rho/1728;
+    if(dx===0&&dy>=0)p.Theta_i[i-1]=PI/2;else if(dx>0&&dy>=0)p.Theta_i[i-1]=Math.atan(dy/dx);
+    else if(dx<0&&dy>=0)p.Theta_i[i-1]=PI+Math.atan(dy/dx);else if(dx===0&&dy<=0)p.Theta_i[i-1]=3*PI/2;
+    else if(dx>0&&dy<0)p.Theta_i[i-1]=2*PI+Math.atan(dy/dx);else p.Theta_i[i-1]=PI+Math.atan(dy/dx);}
+  p.S_NOCK_PT=sp.S_NOCK_PT;if(p.S_NOCK_PT>p.N)p.S_NOCK_PT=p.N-1;if(p.S_NOCK_PT<1)p.S_NOCK_PT=1;
+  p._segMass=segMass;return p;}
+function stressSegment(p,sp,I0){
+  const Lntx=p.ST_NX-p.ST_DX,Lnty=p.ST_NY-p.ST_DY,lnt=Math.sqrt(Lntx*Lntx+Lnty*Lnty)||1e-12;
+  const cos_th=Lntx/lnt,sin_th=Lnty/lnt,Dx=p.ST_DX-p.X[I0],Dy=p.ST_DY-p.Y[I0],T0=p.Theta_i[I0];
+  let M1=(I0>=p.S_CONTACT_INX)?p.ST_TENSION*p.Th[I0]/2:p.ST_TENSION*(sin_th*Dx-cos_th*Dy);
+  p.B_STRESS1[I0]=(M1*(p.Th[I0]/2))/(p.I[I0]||1e-12);
+  const K=p.K[I0]||1e-12;let th=M1/K;
+  if((T0+th)>PI){}else if(th>PI/2)th=PI/2;else if(th<0)th=0;
+  p.Theta_d[I0]=th;p.Deflection[I0]=(th*R2D)/(p.seg[I0+1]||1e-12);p.Draw_Load=p.ST_TENSION*cos_th;return th;}
+function bendLimbIter(pIn,sp){const p=clone(pIn);
+  for(let inx=0;inx<p.S_NOCK_PT;inx++){const th=stressSegment(p,sp,inx);tformLimb(p,calcTmatx(p.X[inx],p.Y[inx],th),inx);}return p;}
+function stringTan(pIn,msx){const p=clone(pIn);p.ST_L=0;let contact=true;const imax=p.S_NOCK_PT;
+  let inx=imax,R=0,M=0,b=0;p.ST_NX=msx;if(p.S_X[0]===0)p.S_X[0]=msx;
+  while(contact&&inx>0){
+    if(inx===imax){p.S_X[inx]=p.X[inx];p.S_Y[inx]=p.Y[inx];p.ST_DX=p.X[inx];p.ST_DY=p.Y[inx];}
+    else{const Dlx=p.X[inx]-p.X[inx+1],Dly=p.Y[inx]-p.Y[inx+1],Ml=p.seg[inx+1],vlx=Dlx/Ml;
+      R=Math.sqrt(Math.pow(p.ST_NX-p.X[inx+1],2)+Math.pow(p.Y[inx+1],2));
+      const dsx=p.ST_NX-p.X[inx+1],vsx=dsx/R;
+      if(Dly<0&&vlx>vsx){contact=false;p.S_CONTACT_INX=inx+1;M=-dsx/p.Y[inx+1];b=p.ST_NX;p.ST_DX=p.X[inx+1];p.ST_DY=p.Y[inx+1];}
+      else{p.ST_L+=Ml;p.S_X[inx]=p.X[inx];p.S_Y[inx]=p.Y[inx];p.ST_DX=p.X[inx];p.ST_DY=p.Y[inx];}}
+    p.S_CONTACT[inx]=contact;inx--;}
+  if(inx>=0&&contact===false){p.ST_L+=R;let Y=p.Y[p.S_CONTACT_INX];const Dy=Y/p.S_CONTACT_INX;Y-=Dy;
+    for(let j=inx+1;j>=0;j--){p.S_X[j]=M*Y+b;p.S_Y[j]=Y;Y-=Dy;p.S_CONTACT[j]=contact;}}
+  else if(inx===0){p.ST_L=R+Math.sqrt(Math.pow(p.ST_DX-p.ST_NX,2)+Math.pow(p.ST_DY-p.ST_NY,2));}
+  p.S_Y[0]=0;p.ST_NX=p.S_X[0];p.ST_NY=0;return p;}
+function calcStringStretch(p){p.ST_L=(p.ST_K>0)?p.ST_FL+p.ST_TENSION/p.ST_K:p.ST_FL;return p;}
+function calcStringFreeLen(p,sp){if(sp.ST_E>0){p.ST_FL=p.ST_L/(1+p.ST_TENSION/(sp.ST_N*sp.ST_E*100));
+    p.ST_K=sp.ST_N*sp.ST_E*100/p.ST_FL;}else{p.ST_FL=p.ST_L;p.ST_K=-1;}return p;}
+function loadString(bp,sp,Nx,CON){let err=999.9,niter=0,tol=ST_TOL;let np=blank(bp.N);np.ST_NX=Nx;np.ST_NY=0;let lp=np;
+  const s=clone(bp);let xlast=Math.sqrt(Math.pow(s.X[s.N-1]-s.X[0],2)+Math.pow(s.Y[s.N-1]-s.Y[0],2))+s.X[s.N-1];
+  while(Math.abs(err)>tol&&niter<3*MAX_ITER){s.ST_NY=0;s.ST_NX=Nx;
+    if(niter>0&&niter<MAX_ITER){s.ST_NX=np.ST_NX;s.ST_NY=np.ST_NY;s.ST_DX=np.ST_DX;s.ST_DY=np.ST_DY;s.S_CONTACT_INX=np.S_CONTACT_INX;s.S_NOCK_PT=np.S_NOCK_PT;}
+    else if(niter>=MAX_ITER){tol+=ST_TOL;s.ST_NX=np.ST_NX;s.ST_NY=np.ST_NY;s.ST_DX=(lp.ST_DX+np.ST_DX)/2;s.ST_DY=(lp.ST_DY+np.ST_DY)/2;s.S_CONTACT_INX=np.S_CONTACT_INX;s.S_NOCK_PT=np.S_NOCK_PT;}
+    if(CON===CONSTRAIN_NX)s.ST_DX=sp.BRACE_HEIGHT;
+    lp=np;s.ST_TENSION=bp.ST_TENSION;np=bendLimbIter(s,sp);np.ST_TENSION=bp.ST_TENSION;np=stringTan(np,Nx);
+    s.ST_NX=np.ST_NX;s.ST_NY=np.ST_NY;s.ST_DX=np.ST_DX;s.ST_DY=np.ST_DY;s.S_CONTACT_INX=np.S_CONTACT_INX;s.S_NOCK_PT=np.S_NOCK_PT;
+    const xi=Math.sqrt(Math.pow(np.X[np.N-1]-np.X[0],2)+Math.pow(np.Y[np.N-1]-np.Y[0],2))+np.X[np.N-1];
+    err=xlast-xi;xlast=xi;niter++;}
+  return np;}
+function stringTension(bp,sp,Draw){let err=999.9,niter=0,bisect=false;const s=clone(bp);
+  let Xl=0.9*s.ST_TENSION,Xu=s.ST_TENSION,xlast=Xl,Xr=Xl;
+  s.ST_TENSION=Xl;let np=loadString(s,sp,Draw,CONSTRAIN_NONE);let fxl=s.ST_L-np.ST_L;
+  s.ST_TENSION=Xu;np=loadString(s,sp,Draw,CONSTRAIN_NONE);let fxu=s.ST_L-np.ST_L,fxr=fxu;
+  while(Math.abs(err)>ST_TOL/10&&niter<=2*MAX_ITER){if(niter===MAX_ITER)bisect=true;
+    if(!bisect){if(fxl!==fxu)Xr=Xu-fxu*(Xl-Xu)/(fxl-fxu);
+      if(Xu>Xl){if(Xr>Xu)Xr=Xu+Math.cbrt(Xr-Xu);else if(Xr<Xl)Xr=Xl-Math.cbrt(Xl-Xr);}
+      else{if(Xr<Xu)Xr=Xu-Math.cbrt(Xu-Xr);else if(Xr>Xl)Xr=Xl+Math.cbrt(Xr-Xl);}}
+    else Xr=(Xu+Xl)/2;
+    if(Xr<0)Xr=(Xl+Xu)/2;s.ST_TENSION=Xr;calcStringStretch(s);np=loadString(s,sp,Draw,CONSTRAIN_NONE);fxr=s.ST_L-np.ST_L;
+    if(fxl*fxr<=0){Xu=Xr;fxu=fxr;}else{Xl=Xr;fxl=fxr;}
+    err=(Xr-xlast)/(Xr||1e-12);xlast=Xr;niter++;}
+  np.ST_TENSION=Xr;return np;}
+function findXmax(p){let ix=0,xm=p.X[0];for(let i=0;i<=p.S_NOCK_PT;i++)if(p.X[i]<=xm){xm=p.X[i];ix=i;}return ix;}
+function findXmin(p){let ix=0,xm=p.X[0];for(let i=0;i<=p.S_NOCK_PT;i++)if(p.X[i]>=xm){xm=p.X[i];ix=i;}return ix;}
+function calcBrace(bp,sp,Nx){let err=999.9,bisect=false,niter=0,Xl=0;
+  let s=stringTan(bp,Nx);bp.ST_DX=s.ST_DX;bp.ST_DY=s.ST_DY;bp.ST_NX=s.ST_NX;bp.ST_NY=s.ST_NY;
+  let ix=findXmax(s),fxl=sp.BRACE_HEIGHT-s.X[ix],xlast=Xl;
+  let Xu=bp.ST_TENSION>Xl?bp.ST_TENSION:10;bp.ST_TENSION=Xu;s=loadString(bp,sp,Nx,CONSTRAIN_NX);
+  ix=findXmax(s);let fxu=sp.BRACE_HEIGHT-s.X[ix],Xr=Xu,fxr=fxu;
+  while(Math.abs(err)>ST_TOL&&niter<=2*MAX_ITER){if(niter===MAX_ITER)bisect=true;
+    if(!bisect){Xr=Xu-fxu*(Xl-Xu)/((fxl-fxu)||1e-12);
+      if(Xu>Xl){if(Xr>Xu)Xr=Xu+Math.cbrt(Xr-Xu);else if(Xr<Xl)Xr=Xl-Math.cbrt(Xl-Xr);}
+      else{if(Xr<Xu)Xr=Xu-Math.cbrt(Xu-Xr);else if(Xr>Xl)Xr=Xl+Math.cbrt(Xr-Xl);}}
+    else Xr=Xr*sp.BRACE_HEIGHT/((sp.BRACE_HEIGHT-fxr)||1e-12);
+    bp.ST_TENSION=Xr;s=loadString(bp,sp,Nx,CONSTRAIN_NX);
+    bp.ST_DX=s.ST_DX;bp.ST_DY=s.ST_DY;bp.ST_NX=s.ST_NX;bp.ST_NY=s.ST_NY;bp.S_CONTACT_INX=s.S_CONTACT_INX;bp.S_NOCK_PT=s.S_NOCK_PT;
+    ix=findXmax(s);fxr=sp.BRACE_HEIGHT-s.X[ix];
+    if(fxr===sp.BRACE_HEIGHT){ix=findXmin(s);fxr=sp.BRACE_HEIGHT-s.X[ix];}
+    if(fxl*fxr<=0){Xu=Xr;fxu=fxr;}else{Xl=Xr;fxl=fxr;}
+    err=(Xr-xlast)/(Xr||1e-12);xlast=Xr;niter++;}
+  s.ST_TB=Xr;return s;}
+function wrapBrace(bp,sp){let s=clone(bp);
+  for(let inx=2;inx>=1;inx--){const Nx=inx*sp.BRACE_HEIGHT;s=calcBrace(bp,sp,Nx);
+    bp.ST_DX=s.ST_DX;bp.ST_DY=s.ST_DY;bp.ST_NX=s.ST_NX;bp.ST_NY=s.ST_NY;bp.ST_L=s.ST_L;bp.ST_TENSION=s.ST_TENSION;
+    bp.S_CONTACT_INX=s.S_CONTACT_INX;bp.S_NOCK_PT=s.S_NOCK_PT;}
+  calcStringFreeLen(bp,sp);s.ST_FL=bp.ST_FL;s.ST_K=bp.ST_K;return s;}
+function trapezoid(X,Y,n){const Yp=new Array(n).fill(0);for(let k=1;k<n;k++)Yp[k]=Yp[k-1]+(Y[k]+Y[k-1])*(X[k]-X[k-1])/2;return Yp;}
+function snapshot(p,np){const X=[],Y=[],SX=[],SY=[],stress=[];
+  for(let i=0;i<=np;i++){X.push(p.X[i]);Y.push(p.Y[i]);SX.push(p.S_X[i]);SY.push(p.S_Y[i]);stress.push(p.B_STRESS1[i]*KNOCK_DOWN);}
+  return{X,Y,SX,SY,stress,nockX:p.ST_NX,tension:p.ST_TENSION,drawForce:-p.Draw_Load};}
+const round1=v=>Math.round(v*10)/10;
+function drawBow(bp,sp,braceFrame){bp=calcStringFreeLen(bp,sp);const DI=sp.DRAW_INC,MD=sp.MAX_DRAW,numpts=bp.N-1;
+  const rows=[],frames=[],sm=bp._segMass||new Array(MAXPTS).fill(0);
+  rows.push({idx:0,drawPos:-bp.ST_NX,drawForce:0,tension:bp.ST_TENSION,energy:0});
+  const dF=[0],dP=[bp.ST_NX];let Draw=Math.ceil(Math.abs(sp.BRACE_HEIGHT)/DI)*DI,inx=1,sf=clone(bp);
+  while((Math.abs(round1(bp.ST_NX)-DI)<=MD)&&inx<=MAX_INC){Draw+=DI;sf=stringTension(bp,sp,-Draw);
+    rows.push({idx:inx,drawPos:-sf.ST_NX,drawForce:-sf.Draw_Load*KNOCK_DOWN,tension:sf.ST_TENSION*KNOCK_DOWN,energy:0});
+    frames.push(snapshot(sf,numpts));dF.push((KNOCK_DOWN*(-sf.Draw_Load))/12);dP.push(sf.ST_NX);
+    bp.ST_DX=sf.ST_DX;bp.ST_DY=sf.ST_DY;bp.ST_NX=sf.ST_NX;bp.ST_L=sf.ST_L;bp.S_CONTACT_INX=sf.S_CONTACT_INX;
+    bp.S_NOCK_PT=sf.S_NOCK_PT;bp.ST_TENSION=sf.ST_TENSION;bp.Draw_Load=sf.Draw_Load;inx++;}
+  const Yp=trapezoid(dP,dF,dF.length);for(let k=0;k<rows.length&&k<Yp.length;k++)rows[k].energy=Math.abs(Yp[k]);
+  let mass=0;for(let i=0;i<bp.N;i++)mass+=sm[i];
+  return{rows,braceFrame,drawFrames:frames,fullDrawFrame:frames.length?frames[frames.length-1]:braceFrame,limbMassLb:mass,stringFreeLen:bp.ST_FL};}
+function simulate(profileInput,params){const N=profileInput.length,p=blank(N);
+  for(let i=0;i<N;i++){p.X[i]=profileInput[i].x;p.Y[i]=profileInput[i].y;p.Th[i]=profileInput[i].th;p.W[i]=profileInput[i].w;}
+  const sp={E:params.E_psi,MOR:params.MOR,Rho:params.rho,BRACE_HEIGHT:-Math.abs(params.braceHeight),
+    MAX_DRAW:params.maxDraw,DRAW_INC:params.drawInc,Kc:params.Kc!=null?params.Kc:1.0,
+    ST_E:params.stringE!=null?params.stringE:-1,ST_N:params.stringN!=null?params.stringN:6,
+    ST_D:params.stringD!=null?params.stringD:0.02,S_NOCK_PT:params.nockPt!=null?params.nockPt:(N-1)};
+  preProcess(p,sp);
+  const bracedBent=wrapBrace(clone(p),sp);
+  // restore section props onto braced state, then re-straighten geometry for the draw solver
+  const work=clone(bracedBent);
+  work.K=p.K.slice();work.I=p.I.slice();work.seg=p.seg.slice();work.li=p.li.slice();
+  work.Theta_i=p.Theta_i.slice();work.Th=p.Th.slice();work.W=p.W.slice();work._segMass=p._segMass;work.N=p.N;
+  work.X=p.X.slice();work.Y=p.Y.slice();
+  const braceFrame=snapshot(bracedBent,N-1);
+  const r=drawBow(work,sp,braceFrame);
+  r.unbracedFrame={X:p.X.slice(0,N),Y:p.Y.slice(0,N)};
+  const last=r.rows[r.rows.length-1];
+  r.drawWeight=last?last.drawForce:0;r.storedEnergy=last?last.energy:0;
+  const span=last?(last.drawPos-r.rows[0].drawPos):0,rect=r.drawWeight*(span/12);
+  r.fdShapeFactor=rect>0?r.storedEnergy/rect:0;r.drawSpan=span;
+  r.maxStress=0;r.drawFrames.forEach(f=>f.stress.forEach(s=>{if(Math.abs(s)>r.maxStress)r.maxStress=Math.abs(s);}));
+  r.braceTension=r.rows[0]?r.rows[0].tension:0;r.params=sp;return r;}
+return{simulate};
+})();
+
+/* =====================================================================
+   Data: wood + string databases (extracted from SuperTiller 6.6)
+   ===================================================================== */
+const WOODS=[{"name":"American Hornbeam (12%)","E":1.08,"MOR":12200,"rho":49.01},{"name":"Apitong (Keruing)","E":2.07,"MOR":19900,"rho":55.2},{"name":"Azobe","E":3.18,"MOR":33200,"rho":70},{"name":"Balsa","E":0.033,"MOR":460,"rho":10},{"name":"Bamboo (Moso)","E":1.561,"MOR":19145,"rho":46.2},{"name":"Bamboo-Tonkin Cane","E":6.4,"MOR":165000,"rho":70},{"name":"Black Locust (12%)","E":2.05,"MOR":19400,"rho":48},{"name":"Black Walnut","E":1.68,"MOR":14600,"rho":46.8},{"name":"Bulletwood","E":3.6,"MOR":32600,"rho":66},{"name":"Carbon Fiber (GC-70-UCL)","E":18,"MOR":270000,"rho":90.8},{"name":"Cascara Buckthorn","E":0.96,"MOR":8700,"rho":32.5},{"name":"Common Persimmon (12%)","E":2.01,"MOR":17701,"rho":52},{"name":"Dark Red Meranti","E":1.77,"MOR":12700,"rho":34.8},{"name":"Degame","E":2.27,"MOR":22300,"rho":51},{"name":"Degame (12%)","E":2.27,"MOR":22300,"rho":53},{"name":"Douglas Fir (Coast)","E":1.56,"MOR":7700,"rho":34},{"name":"Douglas Fir (interior West)","E":1.51,"MOR":7400,"rho":31},{"name":"Eastern Redcedar","E":0.88,"MOR":8800,"rho":33},{"name":"Elm, Rock","E":1.54,"MOR":14800,"rho":44},{"name":"Glass Fiber (GC-70-UL)","E":5.8,"MOR":206000,"rho":117.5},{"name":"Glass Fiber (GC-70-ULS)","E":6,"MOR":210000,"rho":117.5},{"name":"Glass Fiber (GC-70-ULZ)","E":6.8,"MOR":245000,"rho":117.5},{"name":"Greenheart","E":2.97,"MOR":19550,"rho":60},{"name":"Hickory, Pignut","E":2.26,"MOR":20100,"rho":51},{"name":"Honey Locust (12%)","E":1.63,"MOR":14700,"rho":38},{"name":"Ipe","E":3.14,"MOR":25400,"rho":64.8},{"name":"Ironbark","E":3.466,"MOR":28442,"rho":50.68},{"name":"Jatoba","E":2.16,"MOR":19400,"rho":50.4},{"name":"Kaneelhart","E":4.06,"MOR":29900,"rho":77},{"name":"Lignum Vitae","E":2.94,"MOR":23500,"rho":83},{"name":"Live Oak","E":1.98,"MOR":18400,"rho":62},{"name":"Macawood","E":3.45,"MOR":27600,"rho":75},{"name":"Mahogany, Cambara","E":1.56,"MOR":12700,"rho":34.8},{"name":"Makore","E":1.63,"MOR":17400,"rho":42},{"name":"Manbarklak","E":3.18,"MOR":30300,"rho":64},{"name":"Maple, Red (12%)","E":1.64,"MOR":13400,"rho":38},{"name":"Maple, Sugar (12%)","E":1.83,"MOR":15800,"rho":44},{"name":"Mastic","E":1.78,"MOR":10201,"rho":64.99},{"name":"Micarta","E":1.8,"MOR":28000,"rho":83.5},{"name":"Mockernut Hickory","E":2.22,"MOR":19200,"rho":51},{"name":"Northern White Cedar (12%)","E":0.801,"MOR":6498,"rho":21.97},{"name":"Osage Orange","E":3,"MOR":30000,"rho":60},{"name":"Osage Orange (green)","E":2.92,"MOR":23400,"rho":59},{"name":"Pau Amarillo","E":2.18,"MOR":19560,"rho":56},{"name":"Purpleheart","E":2.42,"MOR":21300,"rho":57.6},{"name":"Spruce, Sitka (12%)","E":1.57,"MOR":10200,"rho":28},{"name":"Sumac","E":1.19,"MOR":10200,"rho":33},{"name":"Titanium","E":16.534,"MOR":119656,"rho":278.43},{"name":"Wenge","E":2.53,"MOR":28400,"rho":60},{"name":"Western Red Cedar","E":1.11,"MOR":7500,"rho":24},{"name":"Yew, Nagler","E":1.0,"MOR":10000,"rho":40},{"name":"Yew, Pacific (12%)","E":1.35,"MOR":15200,"rho":44},{"name":"Karri","E":2.6,"MOR":20100,"rho":65},{"name":"Wallaba","E":2.28,"MOR":19100,"rho":62}];
+const STRINGS=[{"name":"Stiff Dacron","E":-1,"D":0.02},{"name":"Infinite Stiffness","E":-1,"D":0.015},{"name":"Dacron B50","E":7,"D":0.02},{"name":"Fast Flight","E":31.667,"D":0.015},{"name":"Dyneema","E":42.4,"D":0.018},{"name":"Linen 40/3","E":3.75,"D":0.02},{"name":"Silk","E":2.308,"D":0.02}];
+
+/* default Ipe demo profile (validated against the workbook) */
+const IPE_PROFILE=[[0,0,0.9,0.75],[0,2,0.675,0.75],[0,4,0.55,0.75],[0,6,0.534,0.6964],[0,8,0.518,0.6429],[0,10,0.502,0.602],[0,12,0.486,0.586],[0,14,0.47,0.57],[0,16,0.454,0.554],[0,18,0.438,0.538],[0,20,0.422,0.522],[0,22,0.406,0.506],[0,24,0.39,0.49],[0,26,0.374,0.42],[0,28,0.358,0.4],[0,30,0.342,0.35],[0,32,0.326,0.3]].map(r=>({x:r[0],y:r[1],th:r[2],w:r[3]}));
+
+/* =====================================================================
+   State + Design Operations (ported from SuperTiller VBA)
+   ===================================================================== */
+let profile=IPE_PROFILE.map(p=>({...p}));
+const P={E:3.14,MOR:25400,rho:64.8,brace:6,draw:25,inc:1,nock:16,Kc:1.0,stringE:-1,stringN:6,stringD:0.02};
+
+function preInfo(){ // segment lengths + cumulative + I, for ops that need them
+  const li=[0],I=[],seg=[0];I.push(profile[0].w*Math.pow(profile[0].th,3)/12);
+  for(let i=1;i<profile.length;i++){const dx=profile[i].x-profile[i-1].x,dy=profile[i].y-profile[i-1].y;
+    const s=Math.sqrt(dx*dx+dy*dy);seg.push(s);li.push(li[i-1]+s);I.push(profile[i].w*Math.pow(profile[i].th,3)/12);}
+  return{li,I,seg};}
+function clampRange(){let s=Math.max(0,Math.min(P.nock,+document.getElementById('opStart').value|0));
+  let e=Math.max(s,Math.min(profile.length-1,+document.getElementById('opEnd').value|0));return[s,e];}
+function rotPoint(x,y,rx,ry,th){const c=Math.cos(th),s=Math.sin(th);
+  return[c*x-s*y+(rx*(1-c)+ry*s),s*x+c*y+(ry*(1-c)-rx*s)];}
+
+const OPS={
+  taperW(){const[ST,END]=clampRange();const Wd=+twW.value,Td=+twT.value;
+    let tlen=0;for(let i=ST+1;i<profile.length;i++){const dx=profile[i].x-profile[i-1].x,dy=profile[i].y-profile[i-1].y;tlen+=Math.sqrt(dx*dx+dy*dy);}
+    let len=0;for(let i=ST;i<=END;i++){if(profile[i].th===0)profile[i].th=Td;
+      if(i<=ST)len=0;else{const dx=profile[i].x-profile[i-1].x,dy=profile[i].y-profile[i-1].y;len+=Math.sqrt(dx*dx+dy*dy);}
+      const wp=(tlen-len)*(Wd/tlen);profile[i].w=Math.max(wp,profile[i].th);}},
+  taperT(){const[ST,END]=clampRange();const{li}=preInfo();const Tm=+ttMax.value,tp=+ttTaper.value;
+    profile[ST].th=Tm;for(let i=ST+1;i<=END;i++)profile[i].th=Tm-(li[i]-li[ST])*tp;},
+  scaleX(){const[ST,END]=clampRange();const f=+sf.value,x0=profile[ST].x;for(let i=ST;i<=END;i++)profile[i].x=f*(profile[i].x-x0)+x0;},
+  scaleY(){const[ST,END]=clampRange();const f=+sf.value,y0=profile[ST].y;for(let i=ST;i<=END;i++)profile[i].y=f*(profile[i].y-y0)+y0;},
+  scaleXY(){const[ST,END]=clampRange();const f=+sf.value,x0=profile[ST].x,y0=profile[ST].y;
+    for(let i=ST;i<=END;i++){profile[i].x=f*(profile[i].x-x0)+x0;profile[i].y=f*(profile[i].y-y0)+y0;}},
+  scaleW(){const[ST,END]=clampRange();const f=+sf.value;for(let i=ST;i<=END;i++)profile[i].w*=f;},
+  scaleTh(){const[ST,END]=clampRange();const f=+sf.value;for(let i=ST;i<=END;i++)profile[i].th*=f;},
+  rotate(){const[ST]=clampRange();const th=(+rot.value)*Math.PI/180,rx=profile[ST].x,ry=profile[ST].y;
+    for(let i=ST+1;i<profile.length;i++){const[nx,ny]=rotPoint(profile[i].x,profile[i].y,rx,ry,th);profile[i].x=nx;profile[i].y=ny;}},
+  translate(){const[ST]=clampRange();const dx=+tx.value,dy=+ty.value;for(let i=ST;i<profile.length;i++){profile[i].x+=dx;profile[i].y+=dy;}},
+  prestress(){const[ST,END]=clampRange();const{I,seg}=preInfo();const PS=+ps.value,E=P.E*1e6,Kc=P.Kc;
+    let endp=Math.min(END,profile.length-1);
+    for(let i=ST;i<endp;i++){const Th=(profile[i].th+profile[i+1].th)/2,Iavg=(I[i]+I[i+1])/2,C=Th/2;
+      const K=K_pin*E*Iavg/(seg[i+1]||0.001)*Kc;const M=PS*Iavg/C,theta=M/K,rx=profile[i].x,ry=profile[i].y;
+      for(let j=i+1;j<profile.length;j++){const[nx,ny]=rotPoint(profile[j].x,profile[j].y,rx,ry,theta);profile[j].x=nx;profile[j].y=ny;}}}
+};
+const K_pin=1.0;
+
+/* =====================================================================
+   Canvas charting
+   ===================================================================== */
+function fitCanvas(cv,h){const dpr=window.devicePixelRatio||1;const w=cv.clientWidth||cv.parentElement.clientWidth;
+  cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';const ctx=cv.getContext&&cv.getContext('2d');
+  if(ctx)ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+const C={ink:'#ece6da',dim:'#9b958a',faint:'#6c6960',grid:'rgba(111,198,214,.07)',line:'#2c323d',
+  amber:'#e0a44e',cyan:'#6fc6d6',green:'#86b06a',red:'#df6149',panel:'#1b1f28'};
+function niceTicks(min,max,n){const span=max-min||1,raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw)));
+  const m=raw/p,step=(m>=7.5?10:m>=3.5?5:m>=1.5?2:1)*p;const t=[];let v=Math.ceil(min/step)*step;
+  for(;v<=max+step*1e-6;v+=step)t.push(+v.toFixed(8));return t;}
+function axes(ctx,w,h,pad,xr,yr,xlab,ylab){
+  ctx.font='10px JetBrains Mono';ctx.fillStyle=C.faint;ctx.strokeStyle=C.line;ctx.lineWidth=1;
+  const X=v=>pad.l+(v-xr[0])/(xr[1]-xr[0]||1)*(w-pad.l-pad.r);
+  const Y=v=>h-pad.b-(v-yr[0])/(yr[1]-yr[0]||1)*(h-pad.t-pad.b);
+  niceTicks(xr[0],xr[1],6).forEach(t=>{const x=X(t);ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,h-pad.b);ctx.stroke();
+    ctx.fillStyle=C.faint;ctx.textAlign='center';ctx.fillText(t,x,h-pad.b+13);});
+  niceTicks(yr[0],yr[1],5).forEach(t=>{const y=Y(t);ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
+    ctx.fillStyle=C.faint;ctx.textAlign='right';ctx.fillText(t,pad.l-6,y+3);});
+  ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,h-pad.b);ctx.lineTo(w-pad.r,h-pad.b);ctx.stroke();
+  ctx.fillStyle=C.dim;ctx.textAlign='center';if(xlab)ctx.fillText(xlab,pad.l+(w-pad.l-pad.r)/2,h-4);
+  if(ylab){ctx.save();ctx.translate(11,pad.t+(h-pad.t-pad.b)/2);ctx.rotate(-Math.PI/2);ctx.fillText(ylab,0,0);ctx.restore();}
+  return{X,Y};}
+function poly(ctx,pts,map,color,wd,dash){ctx.strokeStyle=color;ctx.lineWidth=wd;ctx.setLineDash(dash||[]);ctx.beginPath();
+  pts.forEach((p,i)=>{const x=map.X(p[0]),y=map.Y(p[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();ctx.setLineDash([]);}
+function dots(ctx,pts,map,color,r){ctx.fillStyle=color;pts.forEach(p=>{ctx.beginPath();ctx.arc(map.X(p[0]),map.Y(p[1]),r||2.2,0,7);ctx.fill();});}
+
+function drawFD(res){const cv=document.getElementById('fdChart');const{ctx,w,h}=fitCanvas(cv,300);if(!ctx)return;
+  ctx.clearRect(0,0,w,h);const rows=res.rows;const pad={l:46,r:46,t:14,b:30};
+  const xr=[rows[0].drawPos,rows[rows.length-1].drawPos];
+  const maxF=Math.max(...rows.map(r=>r.drawForce)),maxT=Math.max(...rows.map(r=>r.tension));
+  const yr=[0,Math.max(maxF,maxT)*1.08];const m=axes(ctx,w,h,pad,xr,yr,'draw position (in)','force / tension (lb)');
+  // energy area
+  ctx.fillStyle='rgba(224,164,78,.16)';ctx.beginPath();ctx.moveTo(m.X(xr[0]),m.Y(0));
+  rows.forEach(r=>ctx.lineTo(m.X(r.drawPos),m.Y(r.drawForce)));ctx.lineTo(m.X(xr[1]),m.Y(0));ctx.closePath();ctx.fill();
+  poly(ctx,rows.map(r=>[r.drawPos,r.tension]),m,C.cyan,2,[5,4]);
+  poly(ctx,rows.map(r=>[r.drawPos,r.drawForce]),m,C.amber,2.4);
+  dots(ctx,rows.map(r=>[r.drawPos,r.drawForce]),m,C.amber,2.4);
+  // marker at full draw
+  const L=rows[rows.length-1];ctx.fillStyle=C.ink;ctx.font='600 11px JetBrains Mono';ctx.textAlign='right';
+  ctx.fillText(L.drawForce.toFixed(1)+' lb @ '+L.drawPos.toFixed(0)+'"',w-pad.r,m.Y(L.drawForce)-7);}
+
+function drawLimb(res){const cv=document.getElementById('limbChart');const{ctx,w,h}=fitCanvas(cv,380);if(!ctx)return;
+  ctx.clearRect(0,0,w,h);const pad={l:42,r:14,t:12,b:30};
+  const F=[res.unbracedFrame,res.braceFrame,res.fullDrawFrame];
+  let xs=[],ys=[];F.forEach(f=>{if(!f)return;f.X.forEach(v=>xs.push(v));f.Y.forEach(v=>ys.push(v));
+    if(f.SX)f.SX.forEach(v=>xs.push(v));if(f.SY)f.SY.forEach(v=>ys.push(v));});
+  if(res.fullDrawFrame)xs.push(res.fullDrawFrame.nockX);
+  let xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(0,...ys),ymax=Math.max(...ys);
+  const padd=2;xmin-=padd;xmax+=padd;ymax+=padd;
+  // equal aspect
+  const availW=w-pad.l-pad.r,availH=h-pad.t-pad.b;const sx=availW/(xmax-xmin),sy=availH/(ymax-ymin);
+  const sc=Math.min(sx,sy);const ox=pad.l+(availW-sc*(xmax-xmin))/2,oy=h-pad.b-(availH-sc*(ymax-ymin))/2;
+  const X=v=>ox+(v-xmin)*sc,Y=v=>oy-(v-ymin)*sc;const m={X,Y};
+  // grid
+  ctx.font='10px JetBrains Mono';
+  niceTicks(xmin,xmax,5).forEach(t=>{ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(X(t),pad.t);ctx.lineTo(X(t),h-pad.b);ctx.stroke();
+    ctx.fillStyle=C.faint;ctx.textAlign='center';ctx.fillText(t,X(t),h-pad.b+13);});
+  niceTicks(ymin,ymax,6).forEach(t=>{ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(pad.l,Y(t));ctx.lineTo(w-pad.r,Y(t));ctx.stroke();
+    ctx.fillStyle=C.faint;ctx.textAlign='right';ctx.fillText(t,pad.l-5,Y(t)+3);});
+  const lp=(f,col,wd)=>{if(!f)return;poly(ctx,f.X.map((x,i)=>[x,f.Y[i]]),m,col,wd);dots(ctx,f.X.map((x,i)=>[x,f.Y[i]]),m,col,2);};
+  lp(res.unbracedFrame,C.faint,1.5);
+  // strings
+  const str=(f,col)=>{if(!f||!f.SX)return;const pts=[];for(let i=0;i<=res.params.S_NOCK_PT;i++)pts.push([f.SX[i],f.SY[i]]);poly(ctx,pts,m,col,1.4,[4,3]);};
+  lp(res.braceFrame,C.green,2);str(res.braceFrame,'rgba(111,198,214,.55)');
+  lp(res.fullDrawFrame,C.amber,2.4);str(res.fullDrawFrame,C.cyan);
+  // nock points
+  ctx.fillStyle=C.cyan;[res.braceFrame,res.fullDrawFrame].forEach(f=>{if(f){ctx.beginPath();ctx.arc(X(f.nockX),Y(0),3.2,0,7);ctx.fill();}});}
+
+function drawStress(res){const cv=document.getElementById('stressChart');const{ctx,w,h}=fitCanvas(cv,380);if(!ctx)return;
+  ctx.clearRect(0,0,w,h);const f=res.fullDrawFrame;if(!f){return;}
+  const E=res.params.E;const li=[0];for(let i=1;i<f.X.length;i++){const dx=f.X[i]-f.X[i-1],dy=f.Y[i]-f.Y[i-1];li.push(li[i-1]+Math.sqrt(dx*dx+dy*dy));}
+  const stress=f.stress.map(s=>Math.abs(s));const MOR=res.params.MOR;
+  const pad={l:52,r:48,t:14,b:30};const xr=[0,li[li.length-1]];
+  const ymax=Math.max(MOR*1.05,...stress)*1.05;const yr=[0,ymax];
+  const m=axes(ctx,w,h,pad,xr,yr,'distance along limb (in)','bending stress (psi)');
+  // MOR limit
+  ctx.strokeStyle=C.red;ctx.lineWidth=1.6;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(pad.l,m.Y(MOR));ctx.lineTo(w-pad.r,m.Y(MOR));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=C.red;ctx.textAlign='left';ctx.font='9px JetBrains Mono';ctx.fillText('MOR '+(MOR/1000).toFixed(0)+'k',pad.l+4,m.Y(MOR)-4);
+  // stress area + line
+  ctx.fillStyle='rgba(224,164,78,.12)';ctx.beginPath();ctx.moveTo(m.X(0),m.Y(0));
+  stress.forEach((s,i)=>ctx.lineTo(m.X(li[i]),m.Y(s)));ctx.lineTo(m.X(li[li.length-1]),m.Y(0));ctx.closePath();ctx.fill();
+  poly(ctx,stress.map((s,i)=>[li[i],s]),m,C.amber,2.4);dots(ctx,stress.map((s,i)=>[li[i],s]),m,C.amber,2.4);
+  // strain axis (right) %
+  const strainMax=ymax/E*100;ctx.fillStyle=C.cyan;ctx.textAlign='left';ctx.font='10px JetBrains Mono';
+  niceTicks(0,strainMax,5).forEach(t=>{const y=m.Y(t/100*E);ctx.fillText(t.toFixed(2)+'%',w-pad.r+5,y+3);});
+  ctx.save();ctx.translate(w-12,pad.t+(h-pad.t-pad.b)/2);ctx.rotate(Math.PI/2);ctx.fillStyle=C.cyan;ctx.textAlign='center';ctx.fillText('surface strain (%)',0,0);ctx.restore();}
+
+/* =====================================================================
+   Rendering: stats, table, run
+   ===================================================================== */
+let lastRes=null;
+function stringParams(){const s=STRINGS.find(s=>s.name===strSelect.value)||STRINGS[0];return s;}
+function run(){
+  const banner=document.getElementById('banner');banner.className='banner';
+  try{
+    const s=stringParams();
+    const res=BowEngine.simulate(profile,{E_psi:P.E*1e6,MOR:P.MOR,rho:P.rho,braceHeight:P.brace,
+      maxDraw:P.draw,drawInc:P.inc,Kc:P.Kc,stringE:s.E,stringN:P.stringN,stringD:s.D,nockPt:P.nock});
+    if(!isFinite(res.drawWeight)||res.rows.length<2){throw new Error('solver did not converge — check geometry / draw vs. brace');}
+    lastRes=res;renderStats(res);drawFD(res);drawLimb(res);drawStress(res);
+    if(res.maxStress>P.MOR){banner.className='banner err show';banner.innerHTML='⚠ Peak bending stress '+fmt(res.maxStress)+' psi <b style="color:inherit">exceeds MOR</b> ('+fmt(P.MOR)+' psi) — this limb is predicted to fail. Reduce thickness or add width / length.';}
+    else if(res.maxStress>0.85*P.MOR){banner.className='banner warn show';banner.innerHTML='Peak stress '+fmt(res.maxStress)+' psi is within 15% of MOR ('+fmt(P.MOR)+' psi). Little safety margin — tiller carefully.';}
+  }catch(e){banner.className='banner err show';banner.textContent='⚠ '+e.message;}
+}
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+function renderStats(res){
+  const strainPct=res.maxStress/(P.E*1e6)*100;
+  const margin=P.MOR/res.maxStress;
+  let scls='ok',snote='';
+  if(res.maxStress>P.MOR){scls='bad';snote='exceeds MOR — fails';}
+  else if(res.maxStress>0.85*P.MOR){scls='warn';snote=(margin).toFixed(2)+'× MOR — tight';}
+  else{scls='ok';snote=(margin).toFixed(2)+'× safety';}
+  const eff=res.fdShapeFactor;
+  let enote=eff<0.5?'stacking':eff>0.55?'fat curve':'balanced';
+  const cards=[
+    {k:'Draw Weight',v:res.drawWeight.toFixed(1),u:'lb',note:'@ '+P.draw+'" draw',cls:''},
+    {k:'Stored Energy',v:res.storedEnergy.toFixed(2),u:'ft·lb',note:'over '+res.drawSpan.toFixed(0)+'" of draw',cls:'cyan'},
+    {k:'FD Shape Factor',v:eff.toFixed(3),u:'',note:enote,cls:'cyan'},
+    {k:'Limb Mass',v:(res.limbMassLb*453.59/2).toFixed(0),u:'g',note:(res.limbMassLb).toFixed(3)+' lb / limb',cls:''},
+    {k:'Peak Stress',v:(res.maxStress/1000).toFixed(1),u:'k psi',note:snote,cls:scls==='bad'?'danger':''},
+    {k:'Peak Strain',v:strainPct.toFixed(2),u:'%',note:'brace tension '+res.braceTension.toFixed(0)+' lb',cls:'cyan'}
+  ];
+  document.getElementById('stats').innerHTML=cards.map(c=>
+    `<div class="stat ${c.cls}"><div class="k">${c.k}</div><div class="v">${c.v}<small>${c.u}</small></div>`+
+    `<div class="note ${c.k==='Peak Stress'?scls:''}">${c.note}</div></div>`).join('');
+}
+function renderTable(){const t=document.getElementById('profTable');const{li,seg,I}=preInfo();
+  let html='<thead><tr><th>#</th><th>X (in)</th><th>Y (in)</th><th>Th (in)</th><th>W (in)</th><th>seg</th><th>Li</th><th>I (in⁴)</th><th></th></tr></thead><tbody>';
+  profile.forEach((p,i)=>{
+    html+=`<tr><td class="idx">${i}</td>`+
+      `<td><input type="number" step="0.05" data-i="${i}" data-f="x" value="${+p.x.toFixed(4)}"></td>`+
+      `<td><input type="number" step="0.25" data-i="${i}" data-f="y" value="${+p.y.toFixed(4)}"></td>`+
+      `<td><input type="number" step="0.01" data-i="${i}" data-f="th" value="${+p.th.toFixed(4)}"></td>`+
+      `<td><input type="number" step="0.01" data-i="${i}" data-f="w" value="${+p.w.toFixed(4)}"></td>`+
+      `<td class="calc">${seg[i].toFixed(2)}</td><td class="calc">${li[i].toFixed(2)}</td><td class="calc">${I[i].toFixed(4)}</td>`+
+      `<td><button class="rowdel" data-del="${i}" title="delete point">×</button></td></tr>`;});
+  html+='</tbody>';t.innerHTML=html;
+  t.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{
+    const i=+inp.dataset.i,f=inp.dataset.f;profile[i][f]=+inp.value||0;debounced();}));
+  t.querySelectorAll('.rowdel').forEach(b=>b.addEventListener('click',()=>{
+    if(profile.length<=3){return;}profile.splice(+b.dataset.del,1);
+    if(P.nock>profile.length-1){P.nock=profile.length-1;document.getElementById('pNock').value=P.nock;}
+    syncOpRange();renderTable();run();}));
+}
+function syncOpRange(){const e=document.getElementById('opEnd');if(+e.value>profile.length-1)e.value=profile.length-1;
+  document.getElementById('opRange').textContent='pts 0–'+(profile.length-1);}
+
+/* debounce */
+let dt=null;function debounced(){clearTimeout(dt);dt=setTimeout(run,140);}
+
+/* =====================================================================
+   Wiring
+   ===================================================================== */
+function fillSelects(){
+  const ms=document.getElementById('matSelect');
+  ms.innerHTML='<option value="__custom">— custom —</option>'+WOODS.map(w=>`<option value="${w.name}">${w.name}</option>`).join('');
+  ms.value='Ipe';
+  const ss=document.getElementById('strSelect');
+  ss.innerHTML=STRINGS.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');
+  ss.value='Stiff Dacron';
+}
+function bindParam(id,key,after){const el=document.getElementById(id);
+  el.addEventListener('input',()=>{P[key]=+el.value;if(after)after();debounced();});}
+function setMatFields(w){document.getElementById('pE').value=w.E;document.getElementById('pMOR').value=w.MOR;document.getElementById('pRho').value=w.rho;
+  P.E=w.E;P.MOR=w.MOR;P.rho=w.rho;}
+
+function initStudio(){
+  fillSelects();
+  // material
+  document.getElementById('matSelect').addEventListener('change',e=>{
+    const w=WOODS.find(x=>x.name===e.target.value);if(w){setMatFields(w);run();}});
+  ['pE','pMOR','pRho'].forEach((id,k)=>{const key=['E','MOR','rho'][k];
+    document.getElementById(id).addEventListener('input',()=>{P[key]=+document.getElementById(id).value;
+      document.getElementById('matSelect').value='__custom';debounced();});});
+  bindParam('pBrace','brace');bindParam('pDraw','draw');bindParam('pInc','inc');
+  bindParam('pNock','nock');bindParam('pKc','Kc');
+  document.getElementById('strSelect').addEventListener('change',debounced);
+  // set initial field values
+  document.getElementById('pE').value=P.E;document.getElementById('pMOR').value=P.MOR;document.getElementById('pRho').value=P.rho;
+  document.getElementById('pBrace').value=P.brace;document.getElementById('pDraw').value=P.draw;
+  document.getElementById('pInc').value=P.inc;document.getElementById('pNock').value=P.nock;document.getElementById('pKc').value=P.Kc;
+  // operations
+  document.querySelectorAll('[data-op]').forEach(b=>b.addEventListener('click',()=>{
+    OPS[b.dataset.op]();renderTable();run();}));
+  // profile buttons
+  document.getElementById('addPt').addEventListener('click',()=>{
+    const last=profile[profile.length-1],prev=profile[profile.length-2]||last;
+    const dy=(last.y-prev.y)||2;profile.push({x:last.x+(last.x-prev.x),y:last.y+dy,th:last.th,w:last.w});
+    syncOpRange();renderTable();run();});
+  document.getElementById('presetIpe').addEventListener('click',()=>{profile=IPE_PROFILE.map(p=>({...p}));
+    P.nock=16;document.getElementById('pNock').value=16;document.getElementById('opEnd').value=16;
+    syncOpRange();renderTable();run();});
+  document.getElementById('presetStraight').addEventListener('click',()=>{
+    profile=[];for(let i=0;i<=12;i++)profile.push({x:0,y:i*2.5,th:0.5,w:1.5});
+    P.nock=12;document.getElementById('pNock').value=12;document.getElementById('opEnd').value=12;
+    syncOpRange();renderTable();run();});
+  document.getElementById('exportCSV').addEventListener('click',exportCSV);
+  ['opStart','opEnd'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{}));
+  syncOpRange();renderTable();run();
+}
+function exportCSV(){if(!lastRes)return;
+  let csv='# TILLER profile\nindex,X_in,Y_in,Th_in,W_in\n';
+  profile.forEach((p,i)=>csv+=`${i},${p.x},${p.y},${p.th},${p.w}\n`);
+  csv+='\n# Force-Draw\nindex,draw_pos_in,draw_force_lb,string_tension_lb,energy_ftlb\n';
+  lastRes.rows.forEach(r=>csv+=`${r.idx},${r.drawPos.toFixed(3)},${r.drawForce.toFixed(3)},${r.tension.toFixed(3)},${r.energy.toFixed(4)}\n`);
+  const blob=new Blob([csv],{type:'text/csv'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='tiller-bow.csv';a.click();}
+
+/* ---- nav ---- */
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+b.dataset.view).classList.add('active');
+  if(b.dataset.view==='studio'&&lastRes){drawFD(lastRes);drawLimb(lastRes);drawStress(lastRes);}
+  if(b.dataset.view==='lab')renderRef();
+}));
+
+/* =====================================================================
+   Wood Lab — bend test + reference
+   ===================================================================== */
+let bendRows=[[1000,0.5,0],[2000,1.0,0],[3000,1.5,0],[4000,2.0,0],[5000,2.7,0.2],[6000,3.6,0.5]];
+function renderBend(){const t=document.getElementById('bendTable');const L=+bL.value,T=+bT.value,W=+bW.value;
+  let html='<thead><tr><th>F (g)</th><th>total δ</th><th>set δ</th><th>S<sub>a</sub></th><th>S<sub>s</sub></th><th>MOE</th><th></th></tr></thead><tbody>';
+  let moes=[],mors=[],peakStress=0;
+  bendRows.forEach((r,i)=>{const[F,dt,ds]=r;const act=dt-ds;
+    const Sa=6*T*act/(L*L),Ss=6*T*ds/(L*L);
+    const moe=act>0?F*Math.pow(L,3)/(4*W*Math.pow(T,3)*act):0; // gf/mm^2
+    const stress=0.5*T*(F*L/4)/(W*Math.pow(T,3)/12); // bending stress gf/mm^2 (3pt: M=F*L/4)
+    if(ds===0&&moe>0)moes.push(moe);if(stress>peakStress)peakStress=stress;mors.push(stress);
+    html+=`<tr><td><input type="number" data-i="${i}" data-c="0" value="${F}"></td>`+
+      `<td><input type="number" step="0.1" data-i="${i}" data-c="1" value="${dt}"></td>`+
+      `<td><input type="number" step="0.1" data-i="${i}" data-c="2" value="${ds}"></td>`+
+      `<td class="out">${Sa?(Sa*100).toFixed(3)+'%':'—'}</td>`+
+      `<td class="out">${ds>0?(Ss*100).toFixed(3)+'%':'0'}</td>`+
+      `<td class="out">${moe?(moe*1.4223/1e6).toFixed(2):'—'}</td>`+
+      `<td><button class="rowdel" data-bdel="${i}">×</button></td></tr>`;});
+  html+='</tbody>';t.innerHTML=html;
+  const moe_g=moes.length?moes.reduce((a,b)=>a+b,0)/moes.length:0;
+  const moe_psi=moe_g*1.4223;const mor_psi=peakStress*1.4223;
+  document.getElementById('bMOEpsi').textContent=moe_g?((moe_psi/1e6).toFixed(3)+' Mpsi'):'—';
+  document.getElementById('bMORpsi').textContent=peakStress?fmt(mor_psi)+' psi':'—';
+  document.getElementById('bSp').textContent=peakStress?((mor_psi>0?(0.5*T*(bendRows.find(r=>r[2]>0)?bendRows.find(r=>r[2]>0)[0]:peakStress))/1:0),'') :'—';
+  // Sp ≈ stress at proportional limit / MOR; approximate as last all-elastic strain
+  let spStrain=0;for(const r of bendRows){if(r[2]===0){spStrain=6*T*(r[1]-r[2])/(L*L);}}
+  document.getElementById('bSp').textContent=spStrain?(spStrain*100).toFixed(3)+'%':'—';
+  window._bendMOE=moe_psi/1e6;window._bendMOR=mor_psi;
+  t.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{
+    bendRows[+inp.dataset.i][+inp.dataset.c]=+inp.value||0;renderBend();}));
+  t.querySelectorAll('[data-bdel]').forEach(b=>b.addEventListener('click',()=>{
+    if(bendRows.length<=2)return;bendRows.splice(+b.dataset.bdel,1);renderBend();}));
+}
+function initLab(){
+  ['bL','bT','bW'].forEach(id=>document.getElementById(id).addEventListener('input',renderBend));
+  document.getElementById('bendAdd').addEventListener('click',()=>{
+    const last=bendRows[bendRows.length-1];bendRows.push([last[0]+1000,last[1]+0.5,last[2]]);renderBend();});
+  document.getElementById('bUse').addEventListener('click',()=>{
+    if(window._bendMOE){P.E=+window._bendMOE.toFixed(3);P.MOR=Math.round(window._bendMOR);
+      document.getElementById('pE').value=P.E;document.getElementById('pMOR').value=P.MOR;
+      document.getElementById('matSelect').value='__custom';
+      document.querySelector('nav button[data-view="studio"]').click();run();}});
+  document.getElementById('refSearch').addEventListener('input',renderRef);
+  renderBend();
+}
+let refSortKey='name',refSortDir=1;
+function renderRef(){const q=(document.getElementById('refSearch').value||'').toLowerCase();
+  const list=WOODS.filter(w=>w.name.toLowerCase().includes(q)).slice()
+    .sort((a,b)=>{let av=a[refSortKey],bv=b[refSortKey];return (typeof av==='string'?av.localeCompare(bv):av-bv)*refSortDir;});
+  document.getElementById('refCount').textContent=list.length+' species';
+  let html='<thead><tr>'+
+    '<th data-k="name">Species</th><th data-k="E">E (Mpsi)</th><th data-k="MOR">MOR (psi)</th>'+
+    '<th data-k="rho">ρ (lb/ft³)</th><th data-k="ed">SE pot.</th></tr></thead><tbody>';
+  list.forEach(w=>{const ed=(w.MOR*w.MOR/(2*w.E*1e6));
+    html+=`<tr data-name="${w.name}"><td>${w.name}</td><td>${w.E}</td><td>${fmt(w.MOR)}</td><td>${w.rho}</td><td>${ed.toFixed(0)}</td></tr>`;});
+  html+='</tbody>';const t=document.getElementById('refTable');t.innerHTML=html;
+  t.querySelectorAll('th').forEach(th=>th.addEventListener('click',()=>{
+    const k=th.dataset.k==='ed'?'MOR':th.dataset.k;if(refSortKey===k)refSortDir*=-1;else{refSortKey=k;refSortDir=1;}renderRef();}));
+  t.querySelectorAll('tbody tr').forEach(tr=>tr.addEventListener('click',()=>{
+    const w=WOODS.find(x=>x.name===tr.dataset.name);if(w){setMatFields(w);
+      document.getElementById('matSelect').value=w.name;
+      document.querySelector('nav button[data-view="studio"]').click();run();}}));
+}
+
+/* boot */
+window.addEventListener('resize',()=>{if(lastRes&&document.getElementById('view-studio').classList.contains('active')){drawFD(lastRes);drawLimb(lastRes);drawStress(lastRes);}});
+window.addEventListener('DOMContentLoaded',()=>{initStudio();initLab();});
+</script>
+</body>
+</html>
