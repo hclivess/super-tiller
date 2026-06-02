@@ -118,8 +118,8 @@ select{width:100%}
 .triplet{display:flex;gap:6px}.triplet .btn{flex:1}
 
 /* ---------- stats ---------- */
-.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:18px}
-@media(max-width:1400px){.stats{grid-template-columns:repeat(3,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(8,1fr);gap:11px;margin-bottom:18px}
+@media(max-width:1500px){.stats{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 .stat{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
   border-radius:11px;padding:13px 14px;position:relative;overflow:hidden}
@@ -241,7 +241,8 @@ table.ref tr:hover td{background:var(--panel2)}
         <input type="number" id="pNock" step="1"><span class="unit">idx</span></div>
       <div class="field"><label>String</label></div>
       <select id="strSelect"></select>
-      <div class="field" style="margin-top:9px"><label title="Stiffness scale on every limb joint. 1.0 = pure beam theory. The original sheets calibrate ~1.04–1.13 to match real bows.">Adaptive stiffness K<sub>c</sub></label>
+      <div class="field" style="margin-top:11px"><label title="Joint-stiffness scale. The SuperTiller workbook computes this automatically as 1 + 2/(number of segments) and ships with it ON — leave it checked to reproduce the spreadsheet exactly. Uncheck to set your own (1.0 = pure beam theory)."><input type="checkbox" id="pKcAuto" checked style="width:auto;margin-right:7px;vertical-align:-1px;accent-color:#e0a44e">Adaptive K<sub>c</sub> <span class="subtle" id="kcFormula" style="font-size:10px"></span></label></div>
+      <div class="field"><label>K<sub>c</sub> value</label>
         <input type="number" id="pKc" step="0.005"><span class="unit">×</span></div>
     </div>
 
@@ -398,7 +399,8 @@ table.ref tr:hover td{background:var(--panel2)}
       <p style="font-size:17px"><em>TILLER</em> is a web port of the bow-design spreadsheets by <strong>Alan Case</strong> (the SuperTiller / Stick Bow Design Program) and the wood-property bend-test sheets by <strong>David Dewey</strong>.</p>
 
       <h2>How the model works</h2>
-      <p>The limb is split into straight beam segments. Each joint between segments behaves as a torsional spring whose stiffness is <code>K = E·I / L</code>, where <code>I = w·t³/12</code> is the rectangular area moment of inertia and <code>L</code> the segment length. <code>Kc</code> scales every joint stiffness — leave it at 1.0 for pure beam theory, or calibrate it (~1.04–1.13) to match a real bow you've measured.</p>
+      <p>The limb is split into straight beam segments. Each joint between segments behaves as a torsional spring whose stiffness is <code>K = E·I / L</code>, where <code>I = w·t³/12</code> is the rectangular area moment of inertia and <code>L</code> the segment length. A discretization correction <code>Kc</code> multiplies every joint stiffness; the SuperTiller workbook computes it automatically from the segment count as <code>Kc = 1 + 2/segments</code> (e.g. 16 segments → 1.125) and the app does the same by default, so results reproduce the spreadsheet exactly. Uncheck <em>Adaptive K<sub>c</sub></em> to override it (1.0 = pure beam theory, no correction).</p>
+      <p>Geometry convention: point 0 sits at the <strong>handle centerline</strong> and the limb runs outward to the tip, so the model describes one half of a symmetric bow. <em>Bow length</em> is therefore twice the tip's distance from center (nock-to-nock), and the reported <em>string length</em> is the full braced string. There is no separate "bow length" input — you set it implicitly by where you place the tip.</p>
       <p>To brace and draw, the string tension is solved by iteration: each joint rotates by <code>θ = M/K</code> under the moment <code>M</code> from string tension and geometry; the limb shape and string-contact points are iterated to equilibrium; then an outer solve finds the tension that holds the fixed-length string at each draw position. Draw force is the horizontal component of string tension, and stored energy is the integral of force over draw.</p>
 
       <h2>Reading the results</h2>
@@ -576,7 +578,15 @@ const IPE_PROFILE=[[0,0,0.9,0.75],[0,2,0.675,0.75],[0,4,0.55,0.75],[0,6,0.534,0.
    State + Design Operations (ported from SuperTiller VBA)
    ===================================================================== */
 let profile=IPE_PROFILE.map(p=>({...p}));
-const P={E:3.14,MOR:25400,rho:64.8,brace:6,draw:25,inc:1,nock:16,Kc:1.0,stringE:-1,stringN:6,stringD:0.02};
+const P={E:3.14,MOR:25400,rho:64.8,brace:6,draw:25,inc:1,nock:16,Kc:1.125,adaptiveKc:true,stringE:-1,stringN:6,stringD:0.02};
+// SuperTiller adaptive-stiffness formula (Design sheet cell L9): Kc = 1 + 1/(0.5*segments)
+function computeKc(){const nseg=Math.max(1,profile.length-1);return 1+1/(0.5*nseg);}
+function syncKc(){ // when adaptive, derive Kc from segment count and reflect it in the UI
+  const auto=document.getElementById('pKcAuto'),field=document.getElementById('pKc'),lbl=document.getElementById('kcFormula');
+  if(P.adaptiveKc){P.Kc=computeKc();if(field){field.value=+P.Kc.toFixed(4);field.disabled=true;}
+    if(lbl)lbl.textContent='= 1 + 2/'+(profile.length-1)+' segs';}
+  else{if(field)field.disabled=false;if(lbl)lbl.textContent='(manual)';}
+}
 
 function preInfo(){ // segment lengths + cumulative + I, for ops that need them
   const li=[0],I=[],seg=[0];I.push(profile[0].w*Math.pow(profile[0].th,3)/12);
@@ -709,6 +719,7 @@ function stringParams(){const s=STRINGS.find(s=>s.name===strSelect.value)||STRIN
 function run(){
   const banner=document.getElementById('banner');banner.className='banner';
   try{
+    syncKc();
     const s=stringParams();
     const res=BowEngine.simulate(profile,{E_psi:P.E*1e6,MOR:P.MOR,rho:P.rho,braceHeight:P.brace,
       maxDraw:P.draw,drawInc:P.inc,Kc:P.Kc,stringE:s.E,stringN:P.stringN,stringD:s.D,nockPt:P.nock});
@@ -724,15 +735,20 @@ function renderStats(res){
   const margin=P.MOR/res.maxStress;
   let scls='ok',snote='';
   if(res.maxStress>P.MOR){scls='bad';snote='exceeds MOR — fails';}
-  else if(res.maxStress>0.85*P.MOR){scls='warn';snote=(margin).toFixed(2)+'× MOR — tight';}
+  else if(res.maxStress>0.85*P.MOR){scls='warn';snote=(margin).toFixed(2)+'× safety — tight';}
   else{scls='ok';snote=(margin).toFixed(2)+'× safety';}
   const eff=res.fdShapeFactor;
   let enote=eff<0.5?'stacking':eff>0.55?'fat curve':'balanced';
+  const tipY=Math.max(...profile.map(p=>p.y));
+  const bowLen=2*tipY;                  // index 0 = handle centerline → full nock-to-nock
+  const strLen=2*(res.stringFreeLen||0); // model spans tip→centre-nock; ×2 = full nock-to-nock
   const cards=[
     {k:'Draw Weight',v:res.drawWeight.toFixed(1),u:'lb',note:'@ '+P.draw+'" draw',cls:''},
     {k:'Stored Energy',v:res.storedEnergy.toFixed(2),u:'ft·lb',note:'over '+res.drawSpan.toFixed(0)+'" of draw',cls:'cyan'},
     {k:'FD Shape Factor',v:eff.toFixed(3),u:'',note:enote,cls:'cyan'},
+    {k:'Bow Length',v:bowLen.toFixed(1),u:'in',note:tipY.toFixed(1)+'" limb × 2 (nock-to-nock)',cls:''},
     {k:'Limb Mass',v:(res.limbMassLb*453.59/2).toFixed(0),u:'g',note:(res.limbMassLb).toFixed(3)+' lb / limb',cls:''},
+    {k:'String Length',v:strLen.toFixed(2),u:'in',note:'nock-to-nock (braced)',cls:'cyan'},
     {k:'Peak Stress',v:(res.maxStress/1000).toFixed(1),u:'k psi',note:snote,cls:scls==='bad'?'danger':''},
     {k:'Peak Strain',v:strainPct.toFixed(2),u:'%',note:'brace tension '+res.braceTension.toFixed(0)+' lb',cls:'cyan'}
   ];
@@ -789,7 +805,9 @@ function initStudio(){
     document.getElementById(id).addEventListener('input',()=>{P[key]=+document.getElementById(id).value;
       document.getElementById('matSelect').value='__custom';debounced();});});
   bindParam('pBrace','brace');bindParam('pDraw','draw');bindParam('pInc','inc');
-  bindParam('pNock','nock');bindParam('pKc','Kc');
+  bindParam('pNock','nock');
+  document.getElementById('pKc').addEventListener('input',()=>{if(!P.adaptiveKc){P.Kc=+document.getElementById('pKc').value;debounced();}});
+  document.getElementById('pKcAuto').addEventListener('change',e=>{P.adaptiveKc=e.target.checked;syncKc();run();});
   document.getElementById('strSelect').addEventListener('change',debounced);
   // set initial field values
   document.getElementById('pE').value=P.E;document.getElementById('pMOR').value=P.MOR;document.getElementById('pRho').value=P.rho;
